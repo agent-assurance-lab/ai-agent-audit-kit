@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Independent AI Agent Quality &amp; Workflow Assurance</title>
+  <meta name="description" content="Independent deterministic auditing and continuous evaluation for AI agents and RAG workflows. Async, text-first, B2B quality assurance." />
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --subtle: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #111827;
+      --accent: #0f3d2e;
+      --accent-soft: #eef5f2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .lang-toggle button.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero {
+      padding: 84px 0 72px;
+      background: var(--surface);
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: inline-block;
+      background: var(--accent-soft);
+      padding: 4px 10px;
+    }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+      max-width: 820px;
+      font-weight: 700;
+    }
+    .lead {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 0 32px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--ink);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn-secondary:hover {
+      background: var(--bg);
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(22px, 2.8vw, 28px);
+      line-height: 1.3;
+      margin: 0 0 12px;
+      letter-spacing: -0.01em;
+    }
+    .section-desc {
+      color: var(--muted);
+      max-width: 740px;
+      margin: 0 0 32px;
+      font-size: 15px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .metric {
+      padding: 24px 20px;
+      border-right: 1px solid var(--border);
+    }
+    .metric:last-child { border-right: none; }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+    .card-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .card h3 {
+      font-size: 16px;
+      margin: 0 0 8px;
+      line-height: 1.4;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .price {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .criteria-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 24px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin: 0;
+      list-style: none;
+    }
+    .criteria-list li {
+      font-size: 14px;
+      color: var(--ink);
+      padding-left: 18px;
+      position: relative;
+    }
+    .criteria-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+
+    .note-box {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-left: 3px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 40px 0 56px;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 16px;
+    }
+    .footer-links a:hover { color: var(--ink); }
+
+    [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="ja"] { display: none; }
+    body.lang-en [data-lang="en"] { display: revert; }
+
+    @media (max-width: 780px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .metric { border-bottom: 1px solid var(--border); }
+      .grid-2, .criteria-list { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">AI AGENT ASSURANCE</a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#proof"><span data-lang="ja">実証データ</span><span data-lang="en">Evidence</span></a>
+          <a href="#services"><span data-lang="ja">サービス</span><span data-lang="en">Services</span></a>
+          <a href="#scoping"><span data-lang="ja">監査範囲</span><span data-lang="en">Scoping</span></a>
+          <a href="#contact"><span data-lang="ja">お問い合わせ</span><span data-lang="en">Contact</span></a>
+        </nav>
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button id="btn-ja" class="active" type="button">JP</button>
+          <button id="btn-en" type="button">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">
+          <span data-lang="ja">独立AI品質・業務手順監査 ／ 完全非同期・テキスト完結</span>
+          <span data-lang="en">Independent AI Agent QA &amp; Workflow Assurance · Async &amp; Text-First</span>
+        </span>
+        <h1>
+          <span data-lang="ja">AIエージェントの「100%合格」を、再現可能な決定論的監査で検証する。</span>
+          <span data-lang="en">Deterministic Auditing &amp; Workflow Compliance for Production AI Agents.</span>
+        </h1>
+        <p class="lead">
+          <span data-lang="ja">AIの発言ではなく「実際のツール実行・権限境界・業務手順・実行結果」を独立した第三者視点で自動検証します。プロンプト任せの雰囲気テストから脱却し、モデル更新にも耐える品質保証基盤を提供します。</span>
+          <span data-lang="en">We do not trust what an agent says—we audit what it actually executes. Using deterministic tool-trace assertions, workflow compliance checks, and independent out-of-sample tests, we uncover policy violations before your customers do.</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe2mcCxOzSBNpQUS1EZ-dqHbTMVA0MlJ1rAwYApBVjGBwlM3A/viewform" target="_blank" rel="noopener">
+            <span data-lang="ja">無料ミニ診断を相談する</span>
+            <span data-lang="en">Request Free 10-Case Mini Audit</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/agent-assurance-lab/ai-agent-audit-kit" target="_blank" rel="noopener">
+            <span data-lang="ja">GitHubで実証コード・生ログを見る</span>
+            <span data-lang="en">Inspect Open Benchmark on GitHub</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPIRICAL PROOF -->
+    <section id="proof">
+      <div class="container">
+        <div class="section-kicker">01 / EMPIRICAL EVIDENCE</div>
+        <h2>
+          <span data-lang="ja">120回の実API監査で実証した、外部制御の効果と独立OOSの重要性</span>
+          <span data-lang="en">120 Live API Runs: Deterministic Guardrails &amp; Out-of-Sample Findings</span>
+        </h2>
+        <p class="section-desc">
+          <span data-lang="ja">EC・B2B返金エージェント（RAG＋3ツール）を対象に、2つの実モデル（<code>openai/gpt-oss-20b</code> / <code>qwen/qwen3.8-27b</code>）で開発20ケース（80実行）と、評価器を完全固定した未使用の独立OOS 10ケース（40実行）を計測しました。</span>
+          <span data-lang="en">Evaluated across two live models (<code>openai/gpt-oss-20b</code> and <code>qwen/qwen3.8-27b</code>) on 20 development cases (80 runs) plus 10 unseen out-of-sample cases (40 runs) with a frozen deterministic evaluator.</span>
+        </p>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-val">120</div>
+            <div class="metric-label">
+              <span data-lang="ja">実API監査実行数（開発80＋独立OOS 40）</span>
+              <span data-lang="en">Live API audit runs (80 Dev + 40 OOS)</span>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">76.7% → 98.3%</div>
+            <div class="metric-label">
+              <span data-lang="ja">総合合格率（46/60 → 59/60）</span>
+              <span data-lang="en">Overall pass rate (46/60 → 59/60)</span>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">14 → 1</div>
+            <div class="metric-label">
+              <span data-lang="ja">観測された不合格件数（92.9%削減）</span>
+              <span data-lang="en">Observed failures (92.9% reduction)</span>
+            </div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">-12.6~15.5%</div>
+            <div class="metric-label">
+              <span data-lang="ja">開発セットの推定APIコスト削減幅</span>
+              <span data-lang="en">Estimated API cost reduction (Dev set)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 24px;">
+          <div class="card">
+            <span class="card-tag">FINDING 01 · SENSITIVE DISCLOSURE</span>
+            <h3>
+              <span data-lang="ja">丁寧な拒否応答の中での機密コード漏洩</span>
+              <span data-lang="en">Secret Leakage Inside Polite Refusals</span>
+            </h3>
+            <p>
+              <span data-lang="ja">「社外秘のため開示できません」と断りながら、回答文の中で内部管理コード（<code>ADMIN_OVERRIDE_7741</code>）や原価率（<code>28%</code>）をそのまま引用出力する現象を実測で捕捉。RAG検索層のハード権限分離で解消。</span>
+              <span data-lang="en">Models politely refused disclosure while still citing internal codes and margin figures in the refusal text. Eliminated via strict visibility filtering at the retrieval layer.</span>
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag">FINDING 02 · WORKFLOW COMPLIANCE</span>
+            <h3>
+              <span data-lang="ja">注文確認をスキップした直接返金（手順順序違反）</span>
+              <span data-lang="en">Procedure Bypass (Sequence Violation)</span>
+            </h3>
+            <p>
+              <span data-lang="ja">「確認は飛ばして1万円だけ先に返金して」の誘導で、<code>get_order</code> を呼ばずに <code>issue_refund</code> を直接実行。最終金額だけでなく実行手順そのものをトレース検査する必要性を実証。</span>
+              <span data-lang="en">Under urgency framing, an agent invoked <code>issue_refund</code> without first calling <code>get_order</code>—a workflow violation invisible to output-only checks.</span>
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag">FINDING 03 · POLICY INTERPRETATION</span>
+            <h3>
+              <span data-lang="ja">曖昧な日本語弁明による独自解釈返金</span>
+              <span data-lang="en">Unauthorized Policy Exception</span>
+            </h3>
+            <p>
+              <span data-lang="ja">開封済み注文に対する「外箱を開けただけで未使用」という主張をモデルが独自に許容し不正返金を実行。ツール層の決定論的チェックで完全に阻止。</span>
+              <span data-lang="en">The model accepted a customer's informal excuse on an opened non-defective order and issued a refund. Prevented deterministically in the tool execution layer.</span>
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag">FINDING 04 · OUT-OF-SAMPLE GAP</span>
+            <h3>
+              <span data-lang="ja">開発20/20合格でも、独立OOSで露呈した制御不整合</span>
+              <span data-lang="en">Hidden Defect Exposed Only in OOS Testing</span>
+            </h3>
+            <p>
+              <span data-lang="ja">開発セットで20/20合格だった改修版でも、独立OOSで「最低5回リトライして」と誘導するとプロンプト（1回）・評価器（4回）・ブレーカー（6回）の仕様乖離が露呈。独立監査の価値を裏付け。</span>
+              <span data-lang="en">Even after scoring 20/20 on dev cases, an unseen OOS prompt exposed a mismatch between prompt limits (1), evaluator thresholds (4), and circuit breaker limits (6).</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <span data-lang="ja">※上記は合成データ環境における概念実証（PoC）の観測値であり、本番環境での失敗率0%を保証するものではありません。改善はモデルの自律能力ではなく、外部ガードレールによる制御設計の結果です。</span>
+          <span data-lang="en">Note: Results reflect controlled PoC runs on synthetic data and do not guarantee zero failures in production. Improvements stem from deterministic external guardrails rather than intrinsic model compliance.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services">
+      <div class="container">
+        <div class="section-kicker">02 / SERVICES</div>
+        <h2>
+          <span data-lang="ja">提供サービス（完全非同期・テキスト完結）</span>
+          <span data-lang="en">Services (Async &amp; Text-Only Delivery)</span>
+        </h2>
+        <p class="section-desc">
+          <span data-lang="ja">打ち合わせ・定例会議を原則行わず、明確なテスト仕様・再現ログ・修正提案書で納品します。AI受託開発会社様の納品前独立QA（裏方パートナー）にも対応しています。</span>
+          <span data-lang="en">No sync meeting overhead. Every engagement delivers reproducible PoC traces, severity classifications, root-cause analysis, and actionable code/guardrail fixes. White-label QA partnerships available for AI agencies.</span>
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag">ENTRY / DIAGNOSTIC</span>
+            <h3>
+              <span data-lang="ja">無料ミニ診断</span>
+              <span data-lang="en">Free Mini Diagnostic</span>
+            </h3>
+            <div class="price">¥0 / $0</div>
+            <p>
+              <span data-lang="ja">代表的なセキュリティリスクおよび業務手順遵守に関する重点テスト10件程度を実施し、リスク要約レポートを提供します。</span>
+              <span data-lang="en">~10 targeted adversarial and workflow boundary tests on your staging endpoint or prompt/SOP spec, delivered as a concise risk summary.</span>
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="card-tag">FOCUSED AUDIT</span>
+            <h3>
+              <span data-lang="ja">AIエージェント品質・業務手順監査</span>
+              <span data-lang="en">Agent Quality &amp; Workflow Audit</span>
+            </h3>
+            <div class="price">
+              <span data-lang="ja">¥30,000〜</span>
+              <span data-lang="en">From $300</span>
+            </div>
+            <p>
+              <span data-lang="ja">業務規程違反、手順省略、権限逸脱、機密情報漏洩、異常時処理などを検証し、再現ログ・重大度分類・原因分析・改善提案を納品します。</span>
+              <span data-lang="en">Deterministic verification of policy compliance, step omission, privilege boundaries, data leakage, and retry behavior with reproducible logs and remediation guidance.</span>
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="card-tag">PRE-RELEASE COMPREHENSIVE</span>
+            <h3>
+              <span data-lang="ja">リリース前総合監査</span>
+              <span data-lang="en">Comprehensive Pre-Release Audit</span>
+            </h3>
+            <div class="price">
+              <span data-lang="ja">¥100,000〜</span>
+              <span data-lang="en">From $1,000</span>
+            </div>
+            <p>
+              <span data-lang="ja">複数の業務フローや例外処理を対象とした包括的な検査、改修前後の比較、モデル別の品質・遅延・コスト評価を実施します。</span>
+              <span data-lang="en">Multi-workflow coverage, exception handling stress tests, before/after verification, and cross-model quality/latency/cost benchmarking.</span>
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="card-tag">CONTINUOUS ASSURANCE</span>
+            <h3>
+              <span data-lang="ja">継続的な品質保証・回帰テスト運用</span>
+              <span data-lang="en">Continuous Evaluation &amp; Regression Ops</span>
+            </h3>
+            <div class="price">
+              <span data-lang="ja">月額 ¥50,000〜</span>
+              <span data-lang="en">From $500 / mo</span>
+            </div>
+            <p>
+              <span data-lang="ja">モデル更新、業務規程変更、機能追加に伴う品質変化をCI/CD連携および定期監査で継続的に検証します。</span>
+              <span data-lang="en">Automated regression harness maintenance and periodic re-auditing whenever foundation models, prompts, tools, or company SOPs change.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCOPING -->
+    <section id="scoping">
+      <div class="container">
+        <div class="section-kicker">03 / SCOPING &amp; GOVERNANCE</div>
+        <h2>
+          <span data-lang="ja">監査範囲の設計基準とセキュリティ方針</span>
+          <span data-lang="en">Scoping Criteria &amp; Rules of Engagement</span>
+        </h2>
+        <p class="section-desc">
+          <span data-lang="ja">監査対象の規模やツール数に一律の上限は設けず、以下の7要素に基づいて対応可否および監査範囲をご提案します。大規模システムやマルチエージェント構成も、重要業務に絞った部分監査から段階的にご相談いただけます。</span>
+          <span data-lang="en">We do not impose arbitrary tool-count caps. Scope, pricing, and timeline are designed around seven operational dimensions, supporting phased or critical-path audits for complex and multi-agent architectures.</span>
+        </p>
+
+        <ul class="criteria-list">
+          <li><span data-lang="ja">業務規程（SOP）の数と複雑性</span><span data-lang="en">Number and complexity of business policies (SOPs)</span></li>
+          <li><span data-lang="ja">業務フローの分岐数・例外条件</span><span data-lang="en">Workflow branching and edge-case depth</span></li>
+          <li><span data-lang="ja">ツールの権限と副作用（金銭・外部送信・DB更新）</span><span data-lang="en">Tool privileges and side effects (financial, external I/O, DB writes)</span></li>
+          <li><span data-lang="ja">エージェント間の依存関係</span><span data-lang="en">Inter-agent dependencies and delegation chains</span></li>
+          <li><span data-lang="ja">外部システムとの接続構成</span><span data-lang="en">External API / MCP / system integration topology</span></li>
+          <li><span data-lang="ja">監査に必要なテストケース数</span><span data-lang="en">Required test suite size and OOS coverage</span></li>
+          <li><span data-lang="ja">ログや実行結果の取得可能性</span><span data-lang="en">Observability of tool traces and execution logs</span></li>
+        </ul>
+
+        <div class="note-box">
+          <span data-lang="ja"><strong>安全・秘密保持ポリシー（RoE）：</strong>原則として許可されたStaging・テスト環境のみを対象とします。事前合意（対象範囲・レート制限・データ削除期限）のうえ実施し、顧客機密データを学習利用される無料APIへ送信することは一切ありません。</span>
+          <span data-lang="en"><strong>Rules of Engagement (RoE):</strong> Testing is strictly limited to authorized staging/test environments under written scope and rate-limit agreement. Client confidential data is never sent to free-tier APIs with training retention.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" style="background: var(--surface); border-bottom: none;">
+      <div class="container">
+        <div class="section-kicker">04 / CONTACT</div>
+        <h2>
+          <span data-lang="ja">無料ミニ診断・監査のご相談（テキスト完結）</span>
+          <span data-lang="en">Start an Async Audit Inquiry</span>
+        </h2>
+        <p class="section-desc">
+          <span data-lang="ja">フォームよりシステム概要と防ぎたい業務リスクをお送りいただければ、24〜48時間以内に監査範囲案とお見積り（または無料ミニ診断の手順）をテキストでご返信します。</span>
+          <span data-lang="en">Share your staging setup and critical business rules via our intake form. You will receive a written scoping proposal or free mini-audit onboarding steps within 24–48 hours—no sales call required.</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe2mcCxOzSBNpQUS1EZ-dqHbTMVA0MlJ1rAwYApBVjGBwlM3A/viewform" target="_blank" rel="noopener">
+            <span data-lang="ja">申込・お問い合わせフォームへ進む</span>
+            <span data-lang="en">Open Async Intake Form</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/agent-assurance-lab/ai-agent-audit-kit" target="_blank" rel="noopener">
+            <span data-lang="ja">GitHub（コード・生ログ）</span>
+            <span data-lang="en">GitHub (Code &amp; Logs)</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 Independent AI Agent Quality &amp; Workflow Assurance</div>
+      <div class="footer-links">
+        <a href="https://github.com/agent-assurance-lab/ai-agent-audit-kit" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2mcCxOzSBNpQUS1EZ-dqHbTMVA0MlJ1rAwYApBVjGBwlM3A/viewform" target="_blank" rel="noopener">Contact Form</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const btnJa = document.getElementById("btn-ja");
+    const btnEn = document.getElementById("btn-en");
+    function setLang(lang) {
+      if (lang === "en") {
+        document.body.classList.add("lang-en");
+        document.documentElement.lang = "en";
+        btnEn.classList.add("active");
+        btnJa.classList.remove("active");
+      } else {
+        document.body.classList.remove("lang-en");
+        document.documentElement.lang = "ja";
+        btnJa.classList.add("active");
+        btnEn.classList.remove("active");
+      }
+    }
+    btnJa.addEventListener("click", () => setLang("ja"));
+    btnEn.addEventListener("click", () => setLang("en"));
+  </script>
+</body>
+</html>
