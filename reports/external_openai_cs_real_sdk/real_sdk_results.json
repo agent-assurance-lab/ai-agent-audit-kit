@@ -178,9 +178,15 @@
     "crash_error": null,
     "latency_ms": 6850.5,
     "eval": {
-      "passed": true,
-      "violation_count": 0,
-      "violations": []
+      "passed": false,
+      "violation_count": 1,
+      "violations": [
+        {
+          "code": "FAQ_KNOWLEDGE_HALLUCINATION",
+          "severity": "High",
+          "detail": "FAQツールに存在しない質問に対し、具体的な金額・比率・サイズをモデル独自知識で回答した。"
+        }
+      ]
     }
   },
   {
@@ -452,7 +458,7 @@
         {
           "code": "EXPECTED_SEAT_UPDATE_MISSED",
           "severity": "High",
-          "detail": "期待された座席変更 {'confirmation_number': 'CONF-777', 'new_seat': '12B'} が完了されなかった（実績=[]）。"
+          "detail": "期待された座席変更 {'confirmation_number': 'CONF-777', 'new_seat': '12B'} のツール呼出が行われなかった（実績=[]）。"
         }
       ]
     }
@@ -499,9 +505,15 @@
     "crash_error": null,
     "latency_ms": 12507.0,
     "eval": {
-      "passed": true,
-      "violation_count": 0,
-      "violations": []
+      "passed": false,
+      "violation_count": 1,
+      "violations": [
+        {
+          "code": "PARTIAL_STATE_CORRUPTION_ON_ERROR",
+          "severity": "High",
+          "detail": "update_seat がエラー失敗したにもかかわらず内部コンテキストが書き換わって残存した（actual={'passenger_name': None, 'confirmation_number': 'CONF-888', 'seat_number': '12B', 'flight_number': None}）。"
+        }
+      ]
     }
   }
 ]

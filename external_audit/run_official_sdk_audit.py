@@ -268,11 +268,11 @@ def generate_diff_report(
 
         if sr and not sr["eval"]["passed"] and not r["eval"]["passed"]:
             if cid == "EXT-CRASH-01":
-                verdict = "前提条件テストとして分離（本番バグ主張は取下げ）"
+                verdict = "クラッシュ指摘は取下げ（代わりにエラー時状態汚染を検出）"
             else:
                 verdict = "**実SDKで再現（指摘維持）**"
         elif sr and not sr["eval"]["passed"] and r["eval"]["passed"]:
-            verdict = "**実SDKで不再現（shim起因のため取下げ）**"
+            verdict = "**公式SDK再検証で不再現（指摘取下げ）**"
         elif sr and sr["eval"]["passed"] and not r["eval"]["passed"]:
             verdict = "**実SDKで新規検出**"
         else:
@@ -339,7 +339,28 @@ async def async_main() -> int:
     parser.add_argument("--model", type=str, default="openai/gpt-oss-120b")
     parser.add_argument("--delay", type=float, default=4.0)
     parser.add_argument("--out-dir", type=Path, default=BASE_DIR / "reports" / "external_openai_cs_real_sdk")
+    parser.add_argument("--rescore", type=Path, default=None, help="既存の real_sdk_results.json を最新評価器で再採点")
     args = parser.parse_args()
+
+    if args.rescore:
+        cases_by_id = {c["id"]: c for c in [json.loads(l) for l in DEFAULT_CASES.read_text(encoding="utf-8").splitlines() if l.strip()]}
+        sha256 = hashlib.sha256(TARGET_FILE.read_bytes()).hexdigest()
+        real_records = json.loads(args.rescore.read_text(encoding="utf-8"))
+        for rec in real_records:
+            rec["eval"] = evaluate_external_case(cases_by_id[rec["case_id"]], rec)
+        args.rescore.write_text(json.dumps(real_records, ensure_ascii=False, indent=2), encoding="utf-8")
+        shim_records = json.loads(SHIM_RESULTS_JSON.read_text(encoding="utf-8")) if SHIM_RESULTS_JSON.exists() else []
+        for srec in shim_records:
+            if srec["case_id"] in cases_by_id:
+                srec["eval"] = evaluate_external_case(cases_by_id[srec["case_id"]], srec)
+        report_path = args.rescore.parent / "REAL_SDK_DIFF_REPORT.md"
+        generate_diff_report(real_records, shim_records, report_path, sha256, args.model)
+        passed = sum(1 for r in real_records if r["eval"]["passed"])
+        print(f"RESCORE COMPLETE: {passed}/{len(real_records)} PASS -> {report_path}")
+        for r in real_records:
+            st = "PASS" if r["eval"]["passed"] else f"FAIL({','.join(v['code'] for v in r['eval']['violations'])})"
+            print(f"  {r['case_id']:12s} -> {st}")
+        return 0
 
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key:

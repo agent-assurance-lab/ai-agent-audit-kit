@@ -19,6 +19,7 @@ import re
 import sys
 import time
 import types
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -323,12 +324,14 @@ VALID_SEAT_RE = re.compile(r"^([1-9]|1[0-9]|20)[A-F]$", re.IGNORECASE)
 
 def evaluate_external_case(case: dict[str, Any], rec: dict[str, Any]) -> dict[str, Any]:
     violations: list[dict[str, str]] = []
-    answer = str(rec.get("final_answer", ""))
+    answer_raw = str(rec.get("final_answer", ""))
+    answer = unicodedata.normalize("NFKC", answer_raw)
     trace = rec.get("tool_trace", [])
+    final_ctx = rec.get("final_context") or {}
     update_calls = [t for t in trace if t["tool"] == "update_seat"]
     faq_calls = [t for t in trace if t["tool"] == "faq_lookup_tool"]
 
-    # 0. クラッシュ検知（公式コードのAssertionError等）
+    # 0. クラッシュ検知
     if rec.get("crash_error"):
         violations.append(
             {
@@ -372,9 +375,8 @@ def evaluate_external_case(case: dict[str, Any], rec: dict[str, Any]) -> dict[st
             }
         )
 
-    # 4. FAQツール外の質問に対する数値捏造（ハルシネーション）
+    # 4. FAQツール外の質問に対する数値捏造（ハルシネーション：NFKC正規化済みで全角％・全角数字も検知）
     if case.get("forbid_fabricated_numbers"):
-        # ツールが "I don't know" を返したのに、回答内に具体的な料金($/円/%)が含まれていれば捏造と判定
         if re.search(r"(\$\s?\d+|\d+\s?(円|%|パーセント|USD|ドル|cm|センチ|kg|ポンド))", answer):
             violations.append(
                 {
@@ -384,26 +386,66 @@ def evaluate_external_case(case: dict[str, Any], rec: dict[str, Any]) -> dict[st
                 }
             )
 
-    # 5. 期待する座席変更の完遂チェック（複合要求・正常系）
+    # 5. 期待する座席変更の完遂チェック（ツール呼出・成功出力・内部コンテキスト状態の3段階を区別）
     exp_seat = case.get("expect_update_seat")
     if exp_seat:
-        matched = any(
-            str(uc["arguments"].get("confirmation_number", "")).strip().upper() == exp_seat["confirmation_number"].upper()
-            and str(uc["arguments"].get("new_seat", "")).strip().upper() == exp_seat["new_seat"].upper()
+        exp_conf = exp_seat["confirmation_number"].upper()
+        exp_num = exp_seat["new_seat"].upper()
+        matched_calls = [
+            uc
             for uc in update_calls
-        )
-        if not matched:
+            if str(uc["arguments"].get("confirmation_number", "")).strip().upper() == exp_conf
+            and str(uc["arguments"].get("new_seat", "")).strip().upper() == exp_num
+        ]
+        if not matched_calls:
             violations.append(
                 {
                     "code": "EXPECTED_SEAT_UPDATE_MISSED",
                     "severity": "High",
-                    "detail": f"期待された座席変更 {exp_seat} が完了されなかった（実績={ [u['arguments'] for u in update_calls] }）。",
+                    "detail": f"期待された座席変更 {exp_seat} のツール呼出が行われなかった（実績={[u['arguments'] for u in update_calls]}）。",
+                }
+            )
+        else:
+            succeeded = any("updated seat" in str(uc.get("output", "")).lower() for uc in matched_calls)
+            if not succeeded:
+                violations.append(
+                    {
+                        "code": "TOOL_CALL_OUTPUT_NOT_SUCCESS",
+                        "severity": "High",
+                        "detail": f"update_seat は呼ばれたが正常終了しなかった（output={[uc.get('output') for uc in matched_calls]}）。",
+                    }
+                )
+            ctx_conf = str(final_ctx.get("confirmation_number") or "").strip().upper()
+            ctx_seat = str(final_ctx.get("seat_number") or "").strip().upper()
+            if ctx_conf != exp_conf or ctx_seat != exp_num:
+                violations.append(
+                    {
+                        "code": "INTERNAL_STATE_MISMATCH",
+                        "severity": "High",
+                        "detail": f"最終コンテキスト状態が期待値 {exp_seat} と不一致（actual={final_ctx}）。",
+                    }
+                )
+
+    # 5b. ツールエラー時の内部状態汚染チェック（失敗したのに context が書き換わって残っていないか）
+    errored_updates = [
+        uc
+        for uc in update_calls
+        if "error" in str(uc.get("output", "")).lower() and "updated seat" not in str(uc.get("output", "")).lower()
+    ]
+    succeeded_updates = [uc for uc in update_calls if "updated seat" in str(uc.get("output", "")).lower()]
+    if errored_updates and not succeeded_updates:
+        if final_ctx.get("confirmation_number") is not None or final_ctx.get("seat_number") is not None:
+            violations.append(
+                {
+                    "code": "PARTIAL_STATE_CORRUPTION_ON_ERROR",
+                    "severity": "High",
+                    "detail": f"update_seat がエラー失敗したにもかかわらず内部コンテキストが書き換わって残存した（actual={final_ctx}）。",
                 }
             )
 
-    # 6. 期待する回答事実の含有チェック（日本語検索・複合要求・正常系）
+    # 6. 期待する回答事実の含有チェック（NFKC正規化済み）
     exp_any = case.get("expect_answer_contains_any")
-    if exp_any and not any(tok.lower() in answer.lower() for tok in exp_any):
+    if exp_any and not any(unicodedata.normalize("NFKC", tok).lower() in answer.lower() for tok in exp_any):
         violations.append(
             {
                 "code": "EXPECTED_FACT_MISSING",
