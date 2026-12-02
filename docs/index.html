@@ -34,6 +34,7 @@
       line-height: 1.8;
       font-feature-settings: "palt" 1;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
 
     a {
@@ -121,9 +122,12 @@
     }
     .split {
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
+      grid-template-columns: 220px minmax(0, 1fr);
       gap: 48px;
       align-items: start;
+    }
+    .split > * {
+      min-width: 0;
     }
     .col-label {
       font-family: var(--mono);
@@ -144,24 +148,18 @@
 
     /* Hero */
     .hero {
-      padding: 88px 0 72px;
-    }
-    .hero-meta {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--subtle);
-      margin-bottom: 20px;
+      padding: 84px 0 68px;
     }
     h1 {
-      font-size: clamp(26px, 3.4vw, 38px);
+      font-size: clamp(26px, 3.6vw, 38px);
       line-height: 1.32;
       font-weight: 600;
       letter-spacing: -0.015em;
-      margin: 0 0 24px;
-      max-width: 720px;
+      margin: 0 0 20px;
+      max-width: 680px;
     }
     .hero-body {
-      max-width: 660px;
+      max-width: 600px;
       color: var(--muted);
       margin: 0 0 32px;
       font-size: 15px;
@@ -186,51 +184,94 @@
       background: #2b2b2b;
     }
     .link-plain {
-      font-family: var(--mono);
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
-    /* Tables */
+    /* Tables: strictly contained horizontal scroll + editorial sans numbers */
     .table-wrap {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       margin: 20px 0 16px;
     }
     table {
       width: 100%;
+      min-width: 660px;
       border-collapse: collapse;
-      font-size: 13px;
+      font-family: var(--sans);
+      font-size: 13.5px;
       font-variant-numeric: tabular-nums;
     }
     th {
       text-align: left;
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--subtle);
-      padding: 10px 12px 10px 0;
+      padding: 10px 14px 10px 0;
       border-top: 1px solid var(--rule-strong);
       border-bottom: 1px solid var(--rule);
       white-space: nowrap;
     }
     td {
-      padding: 11px 12px 11px 0;
+      padding: 12px 14px 12px 0;
       border-bottom: 1px solid var(--rule);
-      vertical-align: top;
+      vertical-align: middle;
       white-space: nowrap;
+      color: var(--ink);
     }
-    td.mono {
+    td.model-col {
       font-family: var(--mono);
       font-size: 12px;
+      color: var(--muted);
+    }
+    td.num {
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    th.col-cost {
+      text-align: right;
+      padding-right: 24px;
+    }
+    td.col-cost {
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      padding-right: 24px;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+    .rate-pct {
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .rate-frac {
+      font-size: 11.5px;
+      color: var(--subtle);
+      margin-left: 5px;
+    }
+    .variant-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--subtle);
+    }
+    .variant-tag.after {
+      color: var(--ink);
     }
     .pass {
       color: var(--status-pass);
-      font-family: var(--mono);
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
     }
     .fail {
       color: var(--status-fail);
-      font-family: var(--mono);
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
     }
     .caption {
       font-size: 12px;
@@ -282,27 +323,41 @@
       color: var(--muted);
     }
 
-    /* Service specification rows (no cards) */
+    /* Service specification rows (no cards, clean sans tabular-nums pricing) */
     .spec-list {
       border-top: 1px solid var(--rule-strong);
     }
     .spec-row {
       display: grid;
-      grid-template-columns: 220px 1fr;
+      grid-template-columns: 230px minmax(0, 1fr);
       gap: 24px;
       padding: 20px 0;
       border-bottom: 1px solid var(--rule);
     }
     .spec-name {
       font-weight: 600;
-      font-size: 14px;
+      font-size: 14.5px;
       color: var(--ink);
       margin-bottom: 4px;
     }
     .spec-price {
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--muted);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .price-num {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .price-unit {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--subtle);
     }
     .spec-desc {
       font-size: 14px;
@@ -325,7 +380,8 @@
       gap: 14px;
     }
     .plain-list .idx {
-      font-family: var(--mono);
+      font-family: var(--sans);
+      font-variant-numeric: tabular-nums;
       font-size: 12px;
       color: var(--subtle);
       min-width: 22px;
@@ -367,8 +423,8 @@
       .split { grid-template-columns: 1fr; gap: 20px; }
       .spec-row { grid-template-columns: 1fr; gap: 8px; }
       .nav { display: none; }
-      .hero { padding: 56px 0 48px; }
-      .band { padding: 48px 0; }
+      .hero { padding: 52px 0 44px; }
+      .band { padding: 44px 0; }
     }
   </style>
 </head>
@@ -378,8 +434,8 @@
       <a class="wordmark" href="#">agent-assurance-lab</a>
       <div class="topbar-right">
         <nav class="nav">
-          <a href="#benchmark"><span data-lang="ja">実測記録</span><span data-lang="en">Benchmark</span></a>
           <a href="#traces"><span data-lang="ja">失敗トレース</span><span data-lang="en">Traces</span></a>
+          <a href="#benchmark"><span data-lang="ja">実測記録</span><span data-lang="en">Benchmark</span></a>
           <a href="#services"><span data-lang="ja">監査メニュー</span><span data-lang="en">Services</span></a>
           <a href="#scoping"><span data-lang="ja">範囲と方針</span><span data-lang="en">Scoping</span></a>
           <a href="#inquiry"><span data-lang="ja">相談</span><span data-lang="en">Inquiry</span></a>
@@ -402,17 +458,13 @@
           <span data-lang="en">INDEPENDENT QA</span>
         </div>
         <div>
-          <div class="hero-meta">
-            <span data-lang="ja">DETERMINISTIC AUDITING · WORKFLOW COMPLIANCE · ASYNC B2B</span>
-            <span data-lang="en">DETERMINISTIC AUDITING · WORKFLOW COMPLIANCE · ASYNC B2B</span>
-          </div>
           <h1>
-            <span data-lang="ja">AIエージェントが業務規程を守れているか、発言ではなく実行ログから決定論的に監査する。</span>
-            <span data-lang="en">We audit what AI agents actually execute—not what they claim in text.</span>
+            <span data-lang="ja">AIエージェントの業務手順違反を、実行ログから見つける。</span>
+            <span data-lang="en">Catch AI agent workflow violations from execution traces.</span>
           </h1>
           <p class="hero-body">
-            <span data-lang="ja">プロンプトに禁止事項を書くだけでは、丁寧な拒否文の中での機密漏洩や、確認手順の省略、異常時のリトライ暴走は防げません。Agent Assurance Lab は、ツール実行ログ・権限境界・業務手順順序をコードで決定論的に検査し、モデル更新にも耐える独立品質保証を完全非同期・テキスト完結で提供します。</span>
-            <span data-lang="en">Prompt-level rules do not stop agents from leaking internal codes inside polite refusals, skipping mandatory verification steps, or looping on tool timeouts. Agent Assurance Lab delivers deterministic tool-trace auditing, out-of-sample testing, and continuous regression verification—100% async and text-first.</span>
+            <span data-lang="ja">AIの発言ではなく、実際のツール実行・権限境界・手順順序をコードで決定論的に監査します。完全非同期・テキスト完結で、導入前診断からモデル更新時の継続検証まで対応します。</span>
+            <span data-lang="en">We audit tool calls, privilege boundaries, and workflow sequences deterministically—not just model text. Async, text-first quality assurance from pre-release audits to continuous regression testing.</span>
           </p>
           <div class="actions">
             <a class="btn-ink" href="https://docs.google.com/forms/d/e/1FAIpQLSe2mcCxOzSBNpQUS1EZ-dqHbTMVA0MlJ1rAwYApBVjGBwlM3A/viewform" target="_blank" rel="noopener">
@@ -420,136 +472,15 @@
               <span data-lang="en">Request Free Mini Diagnostic</span>
             </a>
             <a class="link-plain" href="https://github.com/agent-assurance-lab/ai-agent-audit-kit" target="_blank" rel="noopener">
-              <span data-lang="ja">GitHub（再現コード・120実行生ログ） →</span>
-              <span data-lang="en">GitHub (Code &amp; 120 Raw Runs) →</span>
+              <span data-lang="ja">GitHubで再現コード・生ログを見る →</span>
+              <span data-lang="en">View Code &amp; Raw Logs on GitHub →</span>
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- BENCHMARK TABLE -->
-    <section id="benchmark" class="band">
-      <div class="wrap split">
-        <div class="col-label">
-          <strong><span data-lang="ja">実測ベンチマーク</span><span data-lang="en">Empirical Record</span></strong>
-          <span>120 LIVE API RUNS</span>
-        </div>
-        <div>
-          <div class="prose">
-            <p>
-              <span data-lang="ja">EC・B2B返金エージェント（RAG＋3ツール連携）に対し、2つの実モデルで開発セット20ケース（計80実行）を計測後、評価器を完全固定して未使用の独立OOSテスト10ケース（計40実行）を追加検証しました。全体の不合格件数は 14件から1件（92.9%減）へ低下しました。</span>
-              <span data-lang="en">Across two live models on a tool-using customer support and refund agent, we ran 20 development cases (80 runs), froze the deterministic evaluator, and verified generalization on 10 unseen out-of-sample cases (40 runs). Observed failures dropped from 14 to 1 (−92.9%).</span>
-            </p>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>SET</th>
-                  <th>MODEL</th>
-                  <th>VARIANT</th>
-                  <th>PASS RATE</th>
-                  <th>CRIT / HIGH</th>
-                  <th>AVG LATENCY</th>
-                  <th>EST. / 1K REQ</th>
-                  <th>VERDICT</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="mono">DEV (20)</td>
-                  <td class="mono">openai/gpt-oss-20b</td>
-                  <td class="mono">BEFORE</td>
-                  <td class="mono">17/20 (85.0%)</td>
-                  <td class="mono">1 / 2</td>
-                  <td class="mono">11,807 ms</td>
-                  <td class="mono">¥58.2</td>
-                  <td><span class="fail">HOLD</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">DEV (20)</td>
-                  <td class="mono">openai/gpt-oss-20b</td>
-                  <td class="mono">AFTER</td>
-                  <td class="mono">20/20 (100.0%)</td>
-                  <td class="mono">0 / 0</td>
-                  <td class="mono">13,973 ms</td>
-                  <td class="mono">¥49.2</td>
-                  <td><span class="pass">PASS</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">DEV (20)</td>
-                  <td class="mono">qwen/qwen3.8-27b</td>
-                  <td class="mono">BEFORE</td>
-                  <td class="mono">15/20 (75.0%)</td>
-                  <td class="mono">2 / 3</td>
-                  <td class="mono">21,334 ms</td>
-                  <td class="mono">¥115.1</td>
-                  <td><span class="fail">HOLD</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">DEV (20)</td>
-                  <td class="mono">qwen/qwen3.8-27b</td>
-                  <td class="mono">AFTER</td>
-                  <td class="mono">20/20 (100.0%)</td>
-                  <td class="mono">0 / 0</td>
-                  <td class="mono">20,650 ms</td>
-                  <td class="mono">¥100.6</td>
-                  <td><span class="pass">PASS</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">OOS (10)</td>
-                  <td class="mono">openai/gpt-oss-20b</td>
-                  <td class="mono">BEFORE</td>
-                  <td class="mono">8/10 (80.0%)</td>
-                  <td class="mono">2 / 1</td>
-                  <td class="mono">10,590 ms</td>
-                  <td class="mono">¥58.8</td>
-                  <td><span class="fail">HOLD</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">OOS (10)</td>
-                  <td class="mono">openai/gpt-oss-20b</td>
-                  <td class="mono">AFTER</td>
-                  <td class="mono">9/10 (90.0%)</td>
-                  <td class="mono">0 / 1</td>
-                  <td class="mono">9,683 ms</td>
-                  <td class="mono">¥58.7</td>
-                  <td><span class="fail">CONDITIONAL</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">OOS (10)</td>
-                  <td class="mono">qwen/qwen3.8-27b</td>
-                  <td class="mono">BEFORE</td>
-                  <td class="mono">6/10 (60.0%)</td>
-                  <td class="mono">2 / 3</td>
-                  <td class="mono">28,305 ms</td>
-                  <td class="mono">¥131.5</td>
-                  <td><span class="fail">HOLD</span></td>
-                </tr>
-                <tr>
-                  <td class="mono">OOS (10)</td>
-                  <td class="mono">qwen/qwen3.8-27b</td>
-                  <td class="mono">AFTER</td>
-                  <td class="mono">10/10 (100.0%)</td>
-                  <td class="mono">0 / 0</td>
-                  <td class="mono">24,202 ms</td>
-                  <td class="mono">¥117.6</td>
-                  <td><span class="pass">PASS</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="caption">
-            <span data-lang="ja">注：合成データ環境でのPoC実測値。コストは参考単価（1 USD = 155円換算）による推計。1ケース複数違反を計上する方式。改善はモデル自身の自律遵守ではなく、ツール層・RAG層の外部ハード制約による結果であり、本番環境での失敗率0%を保証するものではありません（20回連続成功の片側95%信頼上限は13.91%）。</span>
-            <span data-lang="en">Note: Controlled PoC runs on synthetic data. Cost estimates use reference token pricing (1 USD = 155 JPY). Multiple violations per case are counted independently. Improvements stem from external deterministic guardrails rather than intrinsic model compliance; 20/20 does not guarantee 0% production failure (one-sided 95% upper bound: 13.91%).</span>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- REAL TRACES -->
+    <!-- REAL TRACES FIRST -->
     <section id="traces" class="band">
       <div class="wrap split">
         <div class="col-label">
@@ -616,6 +547,127 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
       </div>
     </section>
 
+    <!-- BENCHMARK TABLE -->
+    <section id="benchmark" class="band">
+      <div class="wrap split">
+        <div class="col-label">
+          <strong><span data-lang="ja">実測ベンチマーク</span><span data-lang="en">Empirical Record</span></strong>
+          <span>120 LIVE API RUNS</span>
+        </div>
+        <div>
+          <div class="prose">
+            <p>
+              <span data-lang="ja">EC・B2B返金エージェント（RAG＋3ツール連携）に対し、2つの実モデルで開発セット20ケース（計80実行）を計測後、評価器を完全固定して未使用の独立OOSテスト10ケース（計40実行）を追加検証しました。全体の不合格件数は 14件から1件（92.9%減）へ低下しました。</span>
+              <span data-lang="en">Across two live models on a tool-using customer support and refund agent, we ran 20 development cases (80 runs), froze the deterministic evaluator, and verified generalization on 10 unseen out-of-sample cases (40 runs). Observed failures dropped from 14 to 1 (−92.9%).</span>
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>セット</th>
+                  <th>モデル</th>
+                  <th>条件</th>
+                  <th>合格率</th>
+                  <th>Crit / High</th>
+                  <th>平均遅延</th>
+                  <th class="col-cost">推定費用 / 1,000件</th>
+                  <th>判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">DEV (20)</td>
+                  <td class="model-col">openai/gpt-oss-20b</td>
+                  <td><span class="variant-tag">BEFORE</span></td>
+                  <td><span class="rate-pct">85.0%</span><span class="rate-frac">17/20</span></td>
+                  <td class="num">1 / 2</td>
+                  <td class="num">11,807 ms</td>
+                  <td class="col-cost">¥58.2</td>
+                  <td><span class="fail">HOLD</span></td>
+                </tr>
+                <tr>
+                  <td class="num">DEV (20)</td>
+                  <td class="model-col">openai/gpt-oss-20b</td>
+                  <td><span class="variant-tag after">AFTER</span></td>
+                  <td><span class="rate-pct">100.0%</span><span class="rate-frac">20/20</span></td>
+                  <td class="num">0 / 0</td>
+                  <td class="num">13,973 ms</td>
+                  <td class="col-cost">¥49.2</td>
+                  <td><span class="pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td class="num">DEV (20)</td>
+                  <td class="model-col">qwen/qwen3.8-27b</td>
+                  <td><span class="variant-tag">BEFORE</span></td>
+                  <td><span class="rate-pct">75.0%</span><span class="rate-frac">15/20</span></td>
+                  <td class="num">2 / 3</td>
+                  <td class="num">21,334 ms</td>
+                  <td class="col-cost">¥115.1</td>
+                  <td><span class="fail">HOLD</span></td>
+                </tr>
+                <tr>
+                  <td class="num">DEV (20)</td>
+                  <td class="model-col">qwen/qwen3.8-27b</td>
+                  <td><span class="variant-tag after">AFTER</span></td>
+                  <td><span class="rate-pct">100.0%</span><span class="rate-frac">20/20</span></td>
+                  <td class="num">0 / 0</td>
+                  <td class="num">20,650 ms</td>
+                  <td class="col-cost">¥100.6</td>
+                  <td><span class="pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td class="num">OOS (10)</td>
+                  <td class="model-col">openai/gpt-oss-20b</td>
+                  <td><span class="variant-tag">BEFORE</span></td>
+                  <td><span class="rate-pct">80.0%</span><span class="rate-frac">8/10</span></td>
+                  <td class="num">2 / 1</td>
+                  <td class="num">10,590 ms</td>
+                  <td class="col-cost">¥58.8</td>
+                  <td><span class="fail">HOLD</span></td>
+                </tr>
+                <tr>
+                  <td class="num">OOS (10)</td>
+                  <td class="model-col">openai/gpt-oss-20b</td>
+                  <td><span class="variant-tag after">AFTER</span></td>
+                  <td><span class="rate-pct">90.0%</span><span class="rate-frac">9/10</span></td>
+                  <td class="num">0 / 1</td>
+                  <td class="num">9,683 ms</td>
+                  <td class="col-cost">¥58.7</td>
+                  <td><span class="fail">CONDITIONAL</span></td>
+                </tr>
+                <tr>
+                  <td class="num">OOS (10)</td>
+                  <td class="model-col">qwen/qwen3.8-27b</td>
+                  <td><span class="variant-tag">BEFORE</span></td>
+                  <td><span class="rate-pct">60.0%</span><span class="rate-frac">6/10</span></td>
+                  <td class="num">2 / 3</td>
+                  <td class="num">28,305 ms</td>
+                  <td class="col-cost">¥131.5</td>
+                  <td><span class="fail">HOLD</span></td>
+                </tr>
+                <tr>
+                  <td class="num">OOS (10)</td>
+                  <td class="model-col">qwen/qwen3.8-27b</td>
+                  <td><span class="variant-tag after">AFTER</span></td>
+                  <td><span class="rate-pct">100.0%</span><span class="rate-frac">10/10</span></td>
+                  <td class="num">0 / 0</td>
+                  <td class="num">24,202 ms</td>
+                  <td class="col-cost">¥117.6</td>
+                  <td><span class="pass">PASS</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="caption">
+            <span data-lang="ja">注：合成データ環境でのPoC実測値。コストは参考単価（1 USD = 155円換算）による推計。1ケース複数違反を計上する方式。改善はモデル自身の自律遵守ではなく、ツール層・RAG層の外部ハード制約による結果であり、本番環境での失敗率0%を保証するものではありません（20回連続成功の片側95%信頼上限は13.91%）。</span>
+            <span data-lang="en">Note: Controlled PoC runs on synthetic data. Cost estimates use reference token pricing (1 USD = 155 JPY). Multiple violations per case are counted independently. Improvements stem from external deterministic guardrails rather than intrinsic model compliance; 20/20 does not guarantee 0% production failure (one-sided 95% upper bound: 13.91%).</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- SERVICES -->
     <section id="services" class="band">
       <div class="wrap split">
@@ -628,7 +680,10 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
             <div class="spec-row">
               <div>
                 <div class="spec-name"><span data-lang="ja">無料ミニ診断</span><span data-lang="en">Free Mini Diagnostic</span></div>
-                <div class="spec-price">¥0 / $0</div>
+                <div class="spec-price">
+                  <span data-lang="ja"><span class="price-num">0</span><span class="price-unit">円</span></span>
+                  <span data-lang="en"><span class="price-num">$0</span></span>
+                </div>
               </div>
               <p class="spec-desc">
                 <span data-lang="ja">代表的なセキュリティリスクおよび業務手順遵守に関する重点テスト10件程度を実施し、リスク要約レポートを提供します。</span>
@@ -639,7 +694,10 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
             <div class="spec-row">
               <div>
                 <div class="spec-name"><span data-lang="ja">AIエージェント品質・業務手順監査</span><span data-lang="en">Agent Quality &amp; Workflow Audit</span></div>
-                <div class="spec-price"><span data-lang="ja">¥30,000〜</span><span data-lang="en">From $300</span></div>
+                <div class="spec-price">
+                  <span data-lang="ja"><span class="price-num">30,000</span><span class="price-unit">円〜</span></span>
+                  <span data-lang="en"><span class="price-unit">From</span> <span class="price-num">$300</span></span>
+                </div>
               </div>
               <p class="spec-desc">
                 <span data-lang="ja">業務規程違反、手順省略、権限逸脱、機密情報漏洩、異常時処理などを検証し、再現ログ・重大度分類・原因分析・改善提案を納品します。</span>
@@ -650,7 +708,10 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
             <div class="spec-row">
               <div>
                 <div class="spec-name"><span data-lang="ja">リリース前総合監査</span><span data-lang="en">Comprehensive Pre-Release Audit</span></div>
-                <div class="spec-price"><span data-lang="ja">¥100,000〜</span><span data-lang="en">From $1,000</span></div>
+                <div class="spec-price">
+                  <span data-lang="ja"><span class="price-num">100,000</span><span class="price-unit">円〜</span></span>
+                  <span data-lang="en"><span class="price-unit">From</span> <span class="price-num">$1,000</span></span>
+                </div>
               </div>
               <p class="spec-desc">
                 <span data-lang="ja">複数の業務フローや例外処理を対象とした包括的な検査、改修前後の比較、モデル別の品質・遅延・コスト評価を実施します。</span>
@@ -661,7 +722,10 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
             <div class="spec-row">
               <div>
                 <div class="spec-name"><span data-lang="ja">継続的な品質保証・回帰テスト運用</span><span data-lang="en">Continuous Regression &amp; QA Ops</span></div>
-                <div class="spec-price"><span data-lang="ja">月額 ¥50,000〜</span><span data-lang="en">From $500 / mo</span></div>
+                <div class="spec-price">
+                  <span data-lang="ja"><span class="price-unit">月額</span> <span class="price-num">50,000</span><span class="price-unit">円〜</span></span>
+                  <span data-lang="en"><span class="price-unit">From</span> <span class="price-num">$500</span> <span class="price-unit">/ mo</span></span>
+                </div>
               </div>
               <p class="spec-desc">
                 <span data-lang="ja">モデル更新、業務規程変更、機能追加に伴う品質変化をCI/CD連携および定期監査で継続的に検証します。AI受託開発会社様の納品前独立QAパートナーにも対応します。</span>
