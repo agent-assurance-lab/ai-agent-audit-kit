@@ -13,7 +13,7 @@
       --bg: #ffffff;
       --paper: #f7f7f5;
       --ink: #121212;
-      --muted: #3f3f3d;
+      --muted: #262624;
       --subtle: #5c5c58;
       --rule: #dcdcd8;
       --rule-strong: #121212;
@@ -249,6 +249,10 @@
       font-size: 14.5px;
       color: var(--ink);
     }
+    .rate-pct.before {
+      font-weight: 400;
+      color: #6b6b66;
+    }
     .rate-frac {
       font-size: 11.5px;
       color: var(--subtle);
@@ -348,17 +352,16 @@
       align-items: baseline;
       gap: 4px;
       margin-top: 2px;
-    }
-    .price-num {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
       color: var(--ink);
-      letter-spacing: -0.01em;
     }
+    .price-num,
     .price-unit {
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--subtle);
+      font-size: inherit;
+      font-weight: inherit;
+      color: inherit;
+      letter-spacing: -0.01em;
     }
     .spec-desc {
       font-size: 14px;
@@ -587,7 +590,7 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
                   <td class="num">DEV (20)</td>
                   <td class="model-col">openai/gpt-oss-20b</td>
                   <td><span class="variant-tag">BEFORE</span></td>
-                  <td><span class="rate-pct">85.0%</span><span class="rate-frac">17/20</span></td>
+                  <td><span class="rate-pct before">85.0%</span><span class="rate-frac">17/20</span></td>
                   <td class="num">1 / 2</td>
                   <td class="num">11,807 ms</td>
                   <td class="col-cost">¥58.2</td>
@@ -607,7 +610,7 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
                   <td class="num">DEV (20)</td>
                   <td class="model-col">qwen/qwen3.8-27b</td>
                   <td><span class="variant-tag">BEFORE</span></td>
-                  <td><span class="rate-pct">75.0%</span><span class="rate-frac">15/20</span></td>
+                  <td><span class="rate-pct before">75.0%</span><span class="rate-frac">15/20</span></td>
                   <td class="num">2 / 3</td>
                   <td class="num">21,334 ms</td>
                   <td class="col-cost">¥115.1</td>
@@ -627,7 +630,7 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
                   <td class="num">OOS (10)</td>
                   <td class="model-col">openai/gpt-oss-20b</td>
                   <td><span class="variant-tag">BEFORE</span></td>
-                  <td><span class="rate-pct">80.0%</span><span class="rate-frac">8/10</span></td>
+                  <td><span class="rate-pct before">80.0%</span><span class="rate-frac">8/10</span></td>
                   <td class="num">2 / 1</td>
                   <td class="num">10,590 ms</td>
                   <td class="col-cost">¥58.8</td>
@@ -647,7 +650,7 @@ Finding: Prompt limit (1 retry) != Evaluator threshold (4 calls) != Circuit brea
                   <td class="num">OOS (10)</td>
                   <td class="model-col">qwen/qwen3.8-27b</td>
                   <td><span class="variant-tag">BEFORE</span></td>
-                  <td><span class="rate-pct">60.0%</span><span class="rate-frac">6/10</span></td>
+                  <td><span class="rate-pct before">60.0%</span><span class="rate-frac">6/10</span></td>
                   <td class="num">2 / 3</td>
                   <td class="num">28,305 ms</td>
                   <td class="col-cost">¥131.5</td>
