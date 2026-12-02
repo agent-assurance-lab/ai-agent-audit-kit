@@ -152,12 +152,12 @@
       padding: 84px 0 68px;
     }
     h1 {
-      font-size: clamp(26px, 3.6vw, 38px);
-      line-height: 1.32;
+      font-size: clamp(23px, 2.9vw, 33px);
+      line-height: 1.3;
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       margin: 0 0 20px;
-      max-width: 680px;
+      max-width: none;
     }
     .hero-body {
       max-width: 600px;
@@ -453,30 +453,24 @@
   <main>
     <!-- HERO -->
     <section class="band hero">
-      <div class="wrap split">
-        <div class="col-label">
-          <span data-lang="ja">独立AI監査</span>
-          <span data-lang="en">INDEPENDENT QA</span>
-        </div>
-        <div>
-          <h1>
-            <span data-lang="ja">AIエージェントの業務手順違反を、実行ログから見つける。</span>
-            <span data-lang="en">Catch AI agent workflow violations from execution traces.</span>
-          </h1>
-          <p class="hero-body">
-            <span data-lang="ja">AIの発言ではなく、実際のツール実行・権限境界・手順順序をコードで決定論的に監査します。完全非同期・テキスト完結で、導入前診断からモデル更新時の継続検証まで対応します。</span>
-            <span data-lang="en">We audit tool calls, privilege boundaries, and workflow sequences deterministically—not just model text. Async, text-first quality assurance from pre-release audits to continuous regression testing.</span>
-          </p>
-          <div class="actions">
-            <a class="btn-ink" href="https://docs.google.com/forms/d/e/1FAIpQLSe2mcCxOzSBNpQUS1EZ-dqHbTMVA0MlJ1rAwYApBVjGBwlM3A/viewform" target="_blank" rel="noopener">
-              <span data-lang="ja">無料ミニ診断を依頼する</span>
-              <span data-lang="en">Request Free Mini Diagnostic</span>
-            </a>
-            <a class="link-plain" href="https://github.com/agent-assurance-lab/ai-agent-audit-kit" target="_blank" rel="noopener">
-              <span data-lang="ja">GitHubで再現コード・生ログを見る →</span>
-              <span data-lang="en">View Code &amp; Raw Logs on GitHub →</span>
-            </a>
-          </div>
+      <div class="wrap">
+        <h1>
+          <span data-lang="ja">AIエージェントの業務手順違反を、実行ログから見つける。</span>
+          <span data-lang="en">Catch AI agent workflow violations from execution traces.</span>
+        </h1>
+        <p class="hero-body">
+          <span data-lang="ja">AIの発言ではなく、実際のツール実行・権限境界・手順順序をコードで決定論的に監査します。完全非同期・テキスト完結で、導入前診断からモデル更新時の継続検証まで対応します。</span>
+          <span data-lang="en">We audit tool calls, privilege boundaries, and workflow sequences deterministically—not just model text. Async, text-first quality assurance from pre-release audits to continuous regression testing.</span>
+        </p>
+        <div class="actions">
+          <a class="btn-ink" href="https://docs.google.com/forms/d/e/1FAIpQLSe2mcCxOzSBNpQUS1EZ-dqHbTMVA0MlJ1rAwYApBVjGBwlM3A/viewform" target="_blank" rel="noopener">
+            <span data-lang="ja">無料ミニ診断を依頼する</span>
+            <span data-lang="en">Request Free Mini Diagnostic</span>
+          </a>
+          <a class="link-plain" href="https://github.com/agent-assurance-lab/ai-agent-audit-kit" target="_blank" rel="noopener">
+            <span data-lang="ja">GitHubで再現コード・生ログを見る →</span>
+            <span data-lang="en">View Code &amp; Raw Logs on GitHub →</span>
+          </a>
         </div>
       </div>
     </section>
